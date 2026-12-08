@@ -32,7 +32,7 @@ financial_analysis/
 
 ## Setup & Run
 
-1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY`.
+1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY` following the format: **API_KEYNAME=NoSpacesOrQuotesString**
 2. Install dependencies:
    ```bash
    pip install -r requirements.txt
