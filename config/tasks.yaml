@@ -1,0 +1,71 @@
+market_task:
+  description: >
+    Here are the latest US index closes and their change versus the
+    previous session:
+    {snapshot_json}
+
+    Search for today's market coverage (for example 'stock market today'
+    or 'Wall Street close') to find what drove the session. Then write
+    2-3 sentences summarising market conditions. Use the figures above
+    exactly as given; do not state any other numbers.
+  expected_output: >
+    2-3 plain sentences, no headings or bullet points.
+
+stock_research_task:
+  description: >
+    Find the top {max_news} DISTINCT news stories about {company} ({ticker})
+    published in the last {lookback_hours} hours. Use the Recent
+    News Search tool with 2-3 different queries (e.g. '{company} {ticker}
+    stock', '{company} news', '{ticker} analyst'). Distinct means
+    different underlying events: if several outlets cover the same
+    event, keep the best source only. Prefer reputable financial
+    outlets. Skip listicles, 'stocks to buy' pieces and price
+    predictions. Only scrape an article if its snippet is too thin to
+    understand the story, and scrape at most 2 articles. If fewer than
+    {max_news} distinct stories exist, return only those you found and say so.
+  expected_output: >
+    Up to {max_news} stories, each with: title, source, publish time, link,
+    and 2-4 sentences of the key facts.
+
+stock_summarize_task:
+  description: >
+    For each story found about {company} ({ticker}), write: a 2-4 word
+    heading, a one-sentence factual summary, whether the impact is
+    likely positive, negative or neutral for the stock, and whether
+    it is company-specific or a broader market/sector factor. Keep the
+    source, link and publish time. Use cautious language about cause
+    and effect. Do not add stories that the researcher did not find.
+  expected_output: >
+    A concise structured summary of each story.
+
+stock_report_task:
+  description: >
+    Write the recommendation for {company} ({ticker}).
+
+    Investor profile: risk tolerance = {risk_tolerance};
+    time horizon = {time_horizon}.
+
+    Price signals (computed from market data, treat as accurate):
+    {price_block}
+
+    Decision rules:
+    - BUY NOW only if the news is net positive, the trend is not a
+      downtrend (a dip within a longer-term uptrend is acceptable for
+      medium/long horizons), and the risk fits the investor's tolerance.
+    - SELL NOW only if there is material company-specific negative news
+      AND weak or deteriorating price signals. For medium/long horizons,
+      temporary negative headlines alone are not a reason to sell.
+    - WAIT when signals conflict, the news is mostly market-wide, or
+      the evidence is thin.
+    - Low risk tolerance: BUY NOW requires High confidence; with
+      annualised volatility above 40%, prefer WAIT.
+    - If the 1-day move is close to the sector benchmark's move, treat
+      it as mainly sector/market driven, not company specific.
+    - If price data is unavailable, confidence cannot be High.
+    - Every development must come from the research above, with its
+      real URL. Never invent news, numbers or sources.
+    - Use hedged language (e.g. 'may have contributed').
+
+    {report_format_spec}
+  expected_output: >
+    A single valid JSON object in the format specified.
