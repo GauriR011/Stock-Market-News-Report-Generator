@@ -1,9 +1,6 @@
-# Add your utilities or helper functions to this file.
-
 import os
 from dotenv import load_dotenv, find_dotenv
-
-# these expect to find a .env file at the directory above the lesson.                                                                                                                     # the format for that file is (without the comment)                                                                                                                                       #API_KEYNAME=AStringThatIsTheLongAPIKeyFromSomeService
+                                                                                                                # the format for that file is (without the comment)                                                                                                                                       #API_KEYNAME=AStringThatIsTheLongAPIKeyFromSomeService
 def load_env():
     _ = load_dotenv(find_dotenv())
 
@@ -39,3 +36,43 @@ def pretty_print_result(result):
       else:
           parsed_result.append(line)
   return "\n".join(parsed_result)
+
+
+
+# Portfolio
+# "benchmark" is the sector ETF each stock's daily move is compared against,
+# so the report can tell a stock-specific move from a sector-wide one.
+PORTFOLIO = [
+    {"ticker": "AAPL", "company": "Apple", "benchmark": "XLK"},
+#     {"ticker": "NVDA", "company": "NVIDIA", "benchmark": "SMH"},
+#     {"ticker": "MSFT", "company": "Microsoft", "benchmark": "XLK"}
+]
+
+# Market indices used for the "Current Market Conditions" banner
+MARKET_INDICES = {
+    "^GSPC": "S&P 500",
+    "^IXIC": "Nasdaq Composite",
+    "^DJI": "Dow Jones",
+    "^VIX": "VIX (volatility)",
+}
+# A move smaller than this (in %) is shown as "flat" (amber) instead of green/red
+FLAT_THRESHOLD_PCT = 0.25
+
+# Investor profile (used by the recommendation agent)
+RISK_TOLERANCE = "Medium"                  # "Low", "Medium" or "High"
+TIME_HORIZON = "Medium term (6-12 months)" # e.g. "Short term (under 1 month)", "Long term (3+ years)"
+
+# Scheduling
+REPORT_TIME = "08:00"
+TIMEZONE = "Asia/Dubai"
+
+# Report configuration
+REPORT_FORMAT = "pdf_html"
+
+# Email configuration
+# EMAIL_RECIPIENT = os.getenv("EMAIL_RECIPIENT")
+EMAIL_RECIPIENT = ...
+
+# News configuration
+MAX_NEWS_PER_STOCK = 3
+NEWS_LOOKBACK_HOURS = 24
