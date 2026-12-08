@@ -1,0 +1,4 @@
+market_task:
+  description: Break down the research query "{user_query}" into specific topics and
+    key questions that need investigation. Create a focused research plan.
+  expected_output: 2-3 plain sentences, no headings or bullet points.
