@@ -46,6 +46,7 @@ financial_analysis/
 
 ## To do:
 
+- Create a proper README file -> Project overview, Tools and Tech, Agent summary and squential workflow, Result Snapshots
 - Prompt optimization
 - Convert generated report to pdf
 - Email report
