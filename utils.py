@@ -41,13 +41,21 @@ def pretty_print_result(result):
 
 # ----------------------------------------------------------------------
 
-# Portfolio
-# "benchmark" is the sector ETF each stock's daily move is compared against,
-# so the report can tell a stock-specific move from a sector-wide one.
+# Stocks offered in the interface (you can also add/remove stocks there).
+# "benchmark" is the ETF each stock's daily move is compared against, so the
+# report can tell a stock-specific move from a sector-wide one.
+PRESET_STOCKS = [
+    {"ticker": "AAPL", "company": "Apple", "benchmark": "XLK"},
+    {"ticker": "NVDA", "company": "NVIDIA", "benchmark": "SMH"},
+    {"ticker": "MSFT", "company": "Microsoft", "benchmark": "XLK"},
+    {"ticker": "ANT", "company": "Anthropic", "benchmark": "QQQ"},
+    {"ticker": "MU", "company": "Micron Technology", "benchmark": "SMH"},
+]
+
+# Stocks that are ticked by default when the interface opens.
+# Tip: keep this short while testing, since every stock is one crew run.
 PORTFOLIO = [
     {"ticker": "AAPL", "company": "Apple", "benchmark": "XLK"},
-#     {"ticker": "NVDA", "company": "NVIDIA", "benchmark": "SMH"},
-#     {"ticker": "MSFT", "company": "Microsoft", "benchmark": "XLK"}
 ]
 
 # Market indices used for the "Current Market Conditions" banner
@@ -71,9 +79,21 @@ TIMEZONE = "Asia/Dubai"
 # Report configuration
 REPORT_FORMAT = "pdf_html"
 
-# Email configuration
-# EMAIL_RECIPIENT = os.getenv("EMAIL_RECIPIENT")
-EMAIL_RECIPIENT = ...
+# Email configuration (Gmail)
+# Put these in your .env file (or set them directly here). Never paste the
+# app password into the notebook.
+#   EMAIL_SENDER=yourname@gmail.com
+#   GMAIL_APP_PASSWORD=abcd efgh ijkl mnop   (a Google "App password", needs 2-Step Verification)
+#   EMAIL_RECIPIENT=someone@example.com      (comma-separate several addresses)
+load_env()
+EMAIL_SENDER = "marimogojo@gmail.com"#os.getenv("EMAIL_SENDER", "")
+EMAIL_RECIPIENT = "marimogojo@gmail.com"#os.getenv("EMAIL_RECIPIENT", "")
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = 465
+
+def get_email_app_password():
+#     load_env()
+    return "kjfa tkof wzdk ysno" #os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "")
 
 # News configuration
 MAX_NEWS_PER_STOCK = 3
@@ -124,35 +144,53 @@ def market_snapshot():
 
 
 def price_signals(ticker, benchmark):
-    """Trend, momentum, volatility and sector-relative move for one stock."""
+    """Trend, momentum, volatility and sector-relative move for one stock.
+
+    Works with short histories (for example a recent IPO): windows that the
+    history cannot cover are left as None and the trend label says so.
+    """
     df = get_history(ticker, "1y")
-    if df is None or len(df) < 60:
+    if df is None or len(df) < 3:
         return {"available": False}
     close = df["Close"]
+    n = len(close)
     last = float(close.iloc[-1])
-    sma50 = float(close.rolling(50).mean().iloc[-1])
-    sma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
 
-    if sma200 is not None and last > sma50 and last > sma200:
-        trend = "Uptrend (price above 50- and 200-day averages)"
-    elif sma200 is not None and last < sma50 and last < sma200:
-        trend = "Downtrend (price below 50- and 200-day averages)"
+    def chg(days):
+        return pct(last, close.iloc[-1 - days]) if n > days else None
+
+    sma50 = float(close.rolling(50).mean().iloc[-1]) if n >= 50 else None
+    sma200 = float(close.rolling(200).mean().iloc[-1]) if n >= 200 else None
+
+    if sma50 is not None and sma200 is not None:
+        if last > sma50 and last > sma200:
+            trend = "Uptrend (price above 50- and 200-day averages)"
+        elif last < sma50 and last < sma200:
+            trend = "Downtrend (price below 50- and 200-day averages)"
+        else:
+            trend = "Mixed (price between its moving averages)"
+    elif sma50 is not None:
+        trend = ("Above its 50-day average (under 200 days of history)" if last > sma50
+                 else "Below its 50-day average (under 200 days of history)")
     else:
-        trend = "Mixed (price between its moving averages)"
+        trend = f"Short history ({n} trading days): no moving-average trend available"
 
     sig = {
         "available": True,
         "as_of": close.index[-1].strftime("%Y-%m-%d"),
+        "history_days": n,
         "last_close": round(last, 2),
-        "change_1d_pct": pct(last, close.iloc[-2]),
-        "change_5d_pct": pct(last, close.iloc[-6]),
-        "change_1m_pct": pct(last, close.iloc[-22]),
-        "sma_50": round(sma50, 2),
+        "change_1d_pct": chg(1),
+        "change_5d_pct": chg(5),
+        "change_1m_pct": chg(21),
+        "change_since_first_close_pct": pct(last, close.iloc[0]),
+        "sma_50": round(sma50, 2) if sma50 else None,
         "sma_200": round(sma200, 2) if sma200 else None,
         "trend": trend,
-        "pct_from_52w_high": pct(last, close.max()),
-        "volatility_20d_annualised_pct": round(
-            float(close.pct_change().tail(20).std()) * math.sqrt(252) * 100, 1),
+        "pct_from_high_in_history": pct(last, close.max()),
+        "volatility_20d_annualised_pct": (
+            round(float(close.pct_change().tail(20).std()) * math.sqrt(252) * 100, 1)
+            if n >= 6 else None),
         "benchmark": benchmark,
     }
 
