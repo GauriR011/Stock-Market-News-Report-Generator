@@ -129,7 +129,78 @@ Once the crew finishes running, an HTML preview of the full briefing appears dir
     ```bash
     python main.py
     ```
+    
+   ####    Option B: Jupyter Notebook
+
+   Open Financial_analysis.ipynb (with .env in the same folder) and run all cells.
+
+
+## TO DO
+
+> Prompt optimization
+
+> Add guardrails (stock/ticker verification before crew execution and output credibility checks)
+
+
+
+<!--
+RUN THIS IN JUPYTER NB CELL AFTER UPLOADING ALL THE MODULAR FILES
+
+from datetime import datetime
+from pathlib import Path
+from app import _configure_env, _initial_stocks  # Replace 'app' with your filename
+from crew.agents import build_agents
+from crew.tasks import run_portfolio_crews
+from email_service import email_configured, send_report_email
+from report import build_pdf, now_label, render_briefing
+from utils import market_snapshot, price_signals
+
+# 1. Load API keys from DeepLearning.AI's utils
+_configure_env()
+
+# 2. Pick stocks (uses your default selected portfolio)
+chosen = [
+    {k: v for k, v in s.items() if k != "selected"}
+    for s in _initial_stocks()
+    if s.get("selected")
+]
+
+# 3. Fetch market data & run CrewAI agents
+market = market_snapshot()
+signals = {
+    s["ticker"]: price_signals(s["ticker"], s.get("benchmark") or "SPY")
+    for s in chosen
+}
+
+agents = build_agents(verbose=True)
+market_summary, stock_reports = run_portfolio_crews(
+    market=market,
+    signals=signals,
+    agents=agents,
+    verbose=True,
+    portfolio=chosen,
+)
+
+# 4. Generate PDF & display HTML preview right inside Jupyter!
+stamp = now_label()
+html_report = render_briefing(market, market_summary, stock_reports, stamp=stamp)
+pdf_bytes = build_pdf(market, market_summary, stock_reports, stamp=stamp)
+
+fname = f"portfolio_briefing_{datetime.now().strftime('%Y-%m-%d_%H%M')}.pdf"
+Path(fname).write_bytes(pdf_bytes)
+print(f"Saved {fname}")
+
+# Render the report inline in the notebook
+from IPython.display import HTML, display
+display(HTML(html_report))
+
+# 5. Optional: Send email if .env is configured
+if email_configured():
+    ok, msg = send_report_email(pdf_bytes, fname, stock_reports, market_summary)
+    print(msg)
+
+-->
+
+
         
-    ####    Option B: Jupyter Notebook
-       
-    Open Financial_analysis.ipynb (with .env in the same folder) and run all cells.
+ 
