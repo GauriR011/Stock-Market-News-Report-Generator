@@ -1,6 +1,10 @@
 # Daily Portfolio Briefing: Multi-agent Financial Analysis
 
-Financial analysis pipeline built with CrewAI, Serper news search, `ScrapeWebsiteTool`, and `yfinance`.
+## Project Overview
+-	Developed a multi-agent AI system using CrewAI to automate the generation of personalised stock market news reports based on portfolio holdings.
+-	Designed a four-agent workflow comprising Market Analyst, News Researcher, Summarizer and Investment Analyst agents to analyzer the market, retrieve the relavent stocks news, summarise it, and generate a investment recommendation using the news, price signals, and the investor's profile.
+-	Automated report generation, producing structured newsletters containing relevant headlines and article summaries and delivering them via email.
+
 
 ## Structure
 
@@ -18,6 +22,7 @@ financial_analysis/
 │   └── financial_tools.py
 ├── utils.py
 ├── main.py
+├── email_serice.py
 ├── report.py
 ├── requirements.txt
 └── README.md
@@ -25,29 +30,40 @@ financial_analysis/
 
 - `config/agents.yaml` & `config/tasks.yaml`: Agent personas and task prompt templates.
 - `crew/agents.py` & `crew/tasks.py`: CrewAI `Agent`, `Task`, and `Crew` orchestration.
-- `tools/financial_tools.py`: `recent_news_search` tool and initialized `scrape_tool = ScrapeWebsiteTool()`.
+- `tools/financial_tools.py`: defined news search and scraping tools
 - `utils.py`: Environment/API helpers, portfolio/market configuration, and price/signal calculations.
-- `report.py`: HTML briefing renderer and file exporter.
-- `main.py`: CLI entry point.
+- `email_serice.py`: Emails the recipient email IDs that are mentioned in `.env` file
+- `report.py`: HTML briefing renderer
+- `main.py`: CLI / user interface entry point
+
+
+## User Interface and Project Workflow
+
+
 
 ## Setup & Run
 
-1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY` following the format: **API_KEYNAME=NoSpacesOrQuotesString**
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Run the pipeline
-    ```bash
-    python main.py
-    ```
+There are two ways to run the code:
+1. By running the Jupyter notebook file
+    1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY` following the format: **API_KEYNAME=NoSpacesOrQuotesString**
+    2. Save the `.env` file in the same directory/folder as the Jupyter Notebook file
+    3. Run all cells of the notebook.
+       
+2. Running the project through the terminal
+   1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY` following the format: **API_KEYNAME=NoSpacesOrQuotesString**
+   2. Install dependencies:
+      ```bash
+      pip install -r requirements.txt
+      ```
+   
+   3. Run the pipeline
+       ```bash
+       python main.py
+       ```
 
 
 ## To do:
 
 - Create a proper README file -> Project overview, Tools and Tech, Agent summary and squential workflow, Result Snapshots
 - Prompt optimization
-- Convert generated report to pdf
-- Email report
-- Schedule time to email
+- Add guardrails (stock verification before sending to the crew, verifying output credibility)
