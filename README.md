@@ -97,15 +97,15 @@ financial_analysis/
 #### 1. Portfolio Selection
 Add stocks (with optional company name and benchmark ETF), remove stocks, or reset the preset list. Use the checkboxes to choose which stocks to analyze for the day, then click Submit.
 
-<video controls src="/UI Clips/Edit_list.mp4" title="Portfolio Selection"></video>
+<video controls src="/UI_Clips/Edit_list.mp4" title="Portfolio Selection"></video>
 
 
 #### 2. Report Preview, PDF Download & Email Delivery
 Once the crew finishes running, an HTML preview of the full briefing appears directly in the interface. Use the Download PDF button to save the print-friendly report locally. If email is configured and checked, the summary and PDF attachment are automatically emailed to all configured recipients.
 
-<video controls src="UI Clips/Interface Clip.mp4" title="Report Preview"></video>
+<video controls src="UI_Clips/Interface Clip.mp4" title="Report Preview"></video>
 
-<video controls src="UI Clips/B_Email_segment.mp4" title="Email Delivery"></video>
+<video controls src="UI_Clips/B_Email_segment.mp4" title="Email Delivery"></video>
 
 ## Setup & Run
 1. Configure Environment Variables
