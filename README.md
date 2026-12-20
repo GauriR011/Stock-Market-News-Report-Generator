@@ -52,7 +52,7 @@ Market Snapshot (yfinance)
         
         ▼
         
-  For each selected stock:
+For each selected stock:
 [2. Financial News Researcher]  Finds up to 3 distinct news stories (last 24 hours)
         
         ▼
