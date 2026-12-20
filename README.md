@@ -1,72 +1,135 @@
-# Daily Portfolio Briefing: Multi-agent Financial Analysis
+# Daily Portfolio Briefing: Multi-Agent Financial Analysis
+
+An automated, multi-agent AI system built with **CrewAI** that generates personalized daily stock market briefings from portfolio holdings. It combines real-time market data, recent financial news, and your investor profile to deliver a  PDF report, and an automated email summary.
+
+> **Disclaimer:** This is a research tool, not financial advice. Always verify information before making investment decisions.
+
+---
 
 ## Project Overview
--	Developed a multi-agent AI system using CrewAI to automate the generation of personalised stock market news reports based on portfolio holdings.
--	Designed a four-agent workflow comprising Market Analyst, News Researcher, Summarizer and Investment Analyst agents to analyzer the market, retrieve the relavent stocks news, summarise it, and generate a investment recommendation using the news, price signals, and the investor's profile.
--	Automated report generation, producing structured newsletters containing relevant headlines and article summaries and delivering them via email.
 
+#### Multi-agent pipeline 
 
-## Structure
+Uses a four-agent sequential CrewAI workflow to analyze market conditions, research distinct stock news from the past 24 hours, summarize each story with likely impact, and produce a disciplined **BUY NOW / SELL NOW / WAIT** recommendation.
 
+#### Deterministic price signals: 
+
+Computes index moves, moving averages (SMA-50 / SMA-200), volatility, and sector-relative performance directly in Python (`yfinance`) so numerical figures are never hallucinated by an LLM.
+
+#### Interactive web UI & delivery
+
+Runs locally via a **Streamlit** interface (launched from `main.py`) where you can add, remove, and select portfolio tickers, preview the briefing, download the **ReportLab** PDF, and automatically email the report via Gmail SMTP.
+
+---
+
+## Tools & Tech Stack
+
+- **Orchestration:** CrewAI, CrewAI Tools
+- **LLM & Search:** OpenAI (`gpt-4o-mini`), Serper News API, `ScrapeWebsiteTool`
+- **Market Data:** `yfinance`
+- **Interface:** Streamlit (local web app) & `ipywidgets` (Jupyter notebook)
+- **Reporting & Delivery:** ReportLab (PDF generation), HTML/CSS, Python `smtplib` (Gmail SMTP)
+- **Configuration:** `python-dotenv`, PyYAML
+
+---
+
+## Agent Summary & Sequential Workflow
+
+```text
+Market Snapshot (yfinance)
+        
+        ▼
+        
+[1. Market Conditions Analyst]  Summarizes overall US index performance & session drivers
+        
+        ▼
+        
+  For each selected stock:
+[2. Financial News Researcher]  Finds up to 3 distinct news stories (last 24 hours)
+        
+        ▼
+        
+[3. Financial News Summarizer]  Condenses stories & tags impact (company vs. macro)
+        
+        ▼
+        
+[4. Investment Analyst]         Weighs news + price signals + investor profile
+                                Outputs structured JSON (BUY NOW / SELL NOW / WAIT)
+        ▼
+        
+HTML Preview + ReportLab PDF + Gmail Email Delivery
+
+```
+
+| **Agent** | **Role** | **Tools** |
+|---|---|---|
+| **Market Conditions Analyst** | Writes a brief, factual opening summary of the last US equity session using exact index figures. | `recent_news_search` |
+| **Financial News Researcher** | Retrieves the top distinct news stories per ticker, filtering out duplicate coverage and spam. | `recent_news_search`, `ScrapeWebsiteTool` |
+| **Financial News Summarizer** | Distills each story into a short heading, one-sentence summary, and impact tag using cautious language. | — |
+| **Investment Analyst** | Combines news, technical price signals, risk tolerance, and time horizon to issue a final JSON recommendation. | — |
+
+<br>
+
+## Project Structure
 ```text
 financial_analysis/
 ├── config/
-│   ├── agents.yaml
-│   └── tasks.yaml
+│   ├── agents.yaml            # Agent role, goal, and backstory definitions
+│   └── tasks.yaml             # Task prompt templates
 ├── crew/
 │   ├── __init__.py
-│   ├── agents.py
-│   └── tasks.py
+│   ├── agents.py              # CrewAI Agent builders
+│   └── tasks.py               # Task builders & Crew orchestration
 ├── tools/
 │   ├── __init__.py
-│   └── financial_tools.py
-├── utils.py
-├── main.py
-├── email_serice.py
-├── report.py
-├── requirements.txt
+│   └── financial_tools.py     # Custom Serper news search & ScrapeWebsiteTool
+├── utils.py                   # Env helpers, portfolio/market config, price signals
+├── email_service.py           # Gmail SMTP email builder and sender
+├── report.py                  # HTML briefing renderer & ReportLab PDF generator
+├── main.py                    # Streamlit UI entry point
+├── Financial_analysis.ipynb   # Notebook version (ipywidgets UI)
+├── requirements.txt           # Python dependencies
 └── README.md
 ```
 
-- `config/agents.yaml` & `config/tasks.yaml`: Agent personas and task prompt templates.
-- `crew/agents.py` & `crew/tasks.py`: CrewAI `Agent`, `Task`, and `Crew` orchestration.
-- `tools/financial_tools.py`: defined news search and scraping tools
-- `utils.py`: Environment/API helpers, portfolio/market configuration, and price/signal calculations.
-- `email_serice.py`: Emails the recipient email IDs that are mentioned in `.env` file
-- `report.py`: HTML briefing renderer
-- `main.py`: CLI / user interface entry point
+## User Interface & Workflow
 
+#### 1. Portfolio Selection
+Add custom tickers (with optional company name and benchmark ETF), remove stocks, or reset the preset list. Use the checkboxes to choose which stocks to analyze for the day, then click Submit.
 
-## User Interface and Project Workflow
-Here is a video of how the user interface looks. Here, the users can add or remove stocks from their portfolio. The checkboxes next to the stocks are for the user to choose which stocks they want the news extracted for the day and click Submit once they finalize the stocks. 
-
-
-Here is a video that shows how the report looks once the crew is done running. As you can see, there is a preview of the report on the interface itself. There is a download button that allows you to download the PDF version of this report onto the device that you're using. Moreover, once the crew is done running, a PDF report and summary are automatically emailed to the provided recipient email addresses. 
+#### 2. Report Preview, PDF Download & Email Delivery
+Once the crew finishes running, an HTML preview of the full briefing appears directly in the interface. Use the Download PDF button to save the print-friendly report locally. If email is configured and checked, the summary and PDF attachment are automatically emailed to all configured recipients.
 
 
 ## Setup & Run
-
-There are two ways to run the code:
-1. By running the Jupyter notebook file
-    1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY` following the format: **API_KEYNAME=NoSpacesOrQuotesString**
-    2. Save the `.env` file in the same directory/folder as the Jupyter Notebook file
-    3. Run all cells of the notebook.
-       
-2. Running the project through the terminal
-   1. Create a `.env` file with `OPENAI_API_KEY` and `SERPER_API_KEY` following the format: **API_KEYNAME=NoSpacesOrQuotesString**
-   2. Install dependencies:
-      ```bash
-      pip install -r requirements.txt
-      ```
+1. Configure Environment Variables
    
-   3. Run the pipeline
-       ```bash
-       python main.py
-       ```
+    Create a .env file in the project root using the format KEY=value (no spaces or quotes around values):
+    
+    ```text
+    OPENAI_API_KEY=your_openai_api_key
+    SERPER_API_KEY=your_serper_api_key
+    
+    # Optional: Gmail delivery (requires 2-Step Verification + Google App Password)
+    EMAIL_SENDER=your_email@gmail.com
+    GMAIL_APP_PASSWORD=your_16_char_app_password
+    EMAIL_RECIPIENT=recipient@example.com
+    ```
 
 
-## To do:
+2. Install Dependencies
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-- Create a proper README file -> Project overview, Tools and Tech, Agent summary and squential workflow, Result Snapshots
-- Prompt optimization
-- Add guardrails (stock verification before sending to the crew, verifying output credibility)
+3. Run the Application
+
+    ####   Option A: Streamlit Web App
+    
+    ```bash
+    python main.py
+    ```
+        
+    ####    Option B: Jupyter Notebook
+       
+    Open Financial_analysis.ipynb (with .env in the same folder) and run all cells.
