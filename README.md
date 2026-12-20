@@ -1,10 +1,18 @@
 # Daily Portfolio Briefing: Multi-Agent Financial Analysis
 
+<p align= center>
+    <img width="650" height="360" alt="Stocks_Thumbnail" src="https://github.com/user-attachments/assets/356f348f-89f1-469a-84f0-4ae23cb5ee3e" />
+</p>
+
+<br>
+
 An automated, multi-agent AI system built with **CrewAI** that generates personalized daily stock market briefings from portfolio holdings. It combines real-time market data, recent financial news, and your investor profile to deliver a  PDF report, and an automated email summary.
+
+<br>
 
 > **Disclaimer:** This is a research tool, not financial advice. Always verify information before making investment decisions.
 
----
+<br>
 
 ## Project Overview
 
@@ -20,7 +28,7 @@ Computes index moves, moving averages (SMA-50 / SMA-200), volatility, and sector
 
 Runs locally via a **Streamlit** interface (launched from `main.py`) where you can add, remove, and select portfolio tickers, preview the briefing, download the **ReportLab** PDF, and automatically email the report via Gmail SMTP.
 
----
+<br>
 
 ## Tools & Tech Stack
 
@@ -31,7 +39,7 @@ Runs locally via a **Streamlit** interface (launched from `main.py`) where you c
 - **Reporting & Delivery:** ReportLab (PDF generation), HTML/CSS, Python `smtplib` (Gmail SMTP)
 - **Configuration:** `python-dotenv`, PyYAML
 
----
+<br>
 
 ## Agent Summary & Sequential Workflow
 
@@ -92,20 +100,27 @@ financial_analysis/
 └── README.md
 ```
 
+<br>
+
 ## User Interface & Workflow
 
 #### 1. Portfolio Selection
 Add stocks (with optional company name and benchmark ETF), remove stocks, or reset the preset list. Use the checkboxes to choose which stocks to analyze for the day, then click Submit.
 
-<video controls src="/UI_Clips/Edit_list.mp4" title="Portfolio Selection"></video>
-
+<!-- <video controls src="https://github.com/user-attachments/assets/12492ed6-ee9f-40aa-aa59-d7999b954503" title="Portfolio Selection"></video> -->
+https://github.com/user-attachments/assets/12492ed6-ee9f-40aa-aa59-d7999b954503
 
 #### 2. Report Preview, PDF Download & Email Delivery
 Once the crew finishes running, an HTML preview of the full briefing appears directly in the interface. Use the Download PDF button to save the print-friendly report locally. If email is configured and checked, the summary and PDF attachment are automatically emailed to all configured recipients.
 
-<video controls src="UI_Clips/Interface Clip.mp4" title="Report Preview"></video>
+<!-- <video controls src="https://github.com/user-attachments/assets/15d33f07-4b8d-43b0-9c7c-6a1b9392fd9c" title="Report Preview"></video> -->
+https://github.com/user-attachments/assets/15d33f07-4b8d-43b0-9c7c-6a1b9392fd9c
 
-<video controls src="UI_Clips/B_Email_segment.mp4" title="Email Delivery"></video>
+<!-- <video controls src="https://github.com/user-attachments/assets/1f4b4744-7ba6-4c8f-9b2d-3bbe46c5a784" title="Email Delivery"></video> -->
+https://github.com/user-attachments/assets/1f4b4744-7ba6-4c8f-9b2d-3bbe46c5a784
+
+
+<br>
 
 ## Setup & Run
 1. Configure Environment Variables
@@ -140,6 +155,7 @@ Once the crew finishes running, an HTML preview of the full briefing appears dir
 
    Open Financial_analysis.ipynb (with .env in the same folder) and run all cells.
 
+<br>
 
 ## TO DO
 
