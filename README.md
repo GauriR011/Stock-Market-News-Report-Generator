@@ -38,7 +38,10 @@ financial_analysis/
 
 
 ## User Interface and Project Workflow
+Here is a video of how the user interface looks. Here, the users can add or remove stocks from their portfolio. The checkboxes next to the stocks are for the user to choose which stocks they want the news extracted for the day and click Submit once they finalize the stocks. 
 
+
+Here is a video that shows how the report looks once the crew is done running. As you can see, there is a preview of the report on the interface itself. There is a download button that allows you to download the PDF version of this report onto the device that you're using. Moreover, once the crew is done running, a PDF report and summary are automatically emailed to the provided recipient email addresses. 
 
 
 ## Setup & Run
