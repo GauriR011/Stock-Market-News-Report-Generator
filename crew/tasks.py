@@ -117,6 +117,7 @@ def build_stock_tasks(stock, sig, agents: dict, tasks_config: dict) -> list[Task
     return [research, summarize, report]
 
 
+
 def run_portfolio_crews(
     market,
     signals,
@@ -124,11 +125,17 @@ def run_portfolio_crews(
     verbose: bool = True,
     portfolio=None,
     tasks_config: dict | None = None,
+    on_progress=None,
 ):
     if portfolio is None:
         portfolio = PORTFOLIO
     if tasks_config is None:
         tasks_config = load_tasks_config()
+    if on_progress is None:
+        on_progress = lambda done, total, msg: None
+
+    total = len(portfolio) + 1
+    on_progress(0, total, "Market Conditions Analyst is writing the summary...")
 
     market_crew = Crew(
         agents=[agents["market_analyst"]],
@@ -137,10 +144,12 @@ def run_portfolio_crews(
         verbose=verbose,
     )
     market_summary = output_text(market_crew.kickoff())
+    on_progress(1, total, "Market summary done.")
 
     stock_reports = []
-    for stock in portfolio:
+    for i, stock in enumerate(portfolio, 1):
         ticker = stock["ticker"]
+        on_progress(i, total, f"Researching {ticker} ({i} of {len(portfolio)})...")
         print(f"\n===== Researching {ticker} =====\n")
         crew = Crew(
             agents=[
@@ -159,5 +168,6 @@ def run_portfolio_crews(
             "report": parse_json(raw),
             "raw": raw,
         })
+        on_progress(i + 1, total, f"{ticker} done.")
 
     return market_summary, stock_reports

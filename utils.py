@@ -86,14 +86,14 @@ REPORT_FORMAT = "pdf_html"
 #   GMAIL_APP_PASSWORD=abcd efgh ijkl mnop   (a Google "App password", needs 2-Step Verification)
 #   EMAIL_RECIPIENT=someone@example.com      (comma-separate several addresses)
 load_env()
-EMAIL_SENDER = "marimogojo@gmail.com"#os.getenv("EMAIL_SENDER", "")
-EMAIL_RECIPIENT = "marimogojo@gmail.com"#os.getenv("EMAIL_RECIPIENT", "")
+EMAIL_SENDER = os.getenv("EMAIL_SENDER", "")
+EMAIL_RECIPIENT = os.getenv("EMAIL_RECIPIENT", "")
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 465
 
 def get_email_app_password():
 #     load_env()
-    return "kjfa tkof wzdk ysno" #os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "")
+    return os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "")
 
 # News configuration
 MAX_NEWS_PER_STOCK = 3
